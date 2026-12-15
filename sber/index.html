@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виктория Сметанина — Data & BI Portfolio Dashboard</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение Chart.js для интерактивных графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* Стилизация скроллбара */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.4);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.7);
+        }
+        /* Плавное свечение для активных элементов в режиме HR / Тимлид */
+        .role-highlight {
+            box-shadow: 0 0 0 2px #3b82f6, 0 10px 25px -5px rgba(59, 130, 246, 0.35) !important;
+            transform: translateY(-2px);
+        }
+        .role-dimmed {
+            opacity: 0.55;
+        }
+        .card-transition {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .live-dot {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500 selection:text-white">
+
+    <!-- Уведомление Toast при копировании контактов -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-emerald-400/30">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message" class="text-sm font-medium">Скопировано в буфер обмена!</span>
+        </div>
+    </div>
+
+    <!-- Модальное окно для детального просмотра кейса -->
+    <div id="case-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative transform transition-all max-h-[90vh] overflow-y-auto">
+            <button onclick="closeCaseModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+            <div id="modal-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold mb-3"></div>
+            <h3 id="modal-title" class="text-xl sm:text-2xl font-bold mb-2"></h3>
+            <p id="modal-company" class="text-sm text-slate-500 dark:text-slate-400 mb-6"></p>
+            
+            <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-500 mb-1">1. Бизнес-задача и контекст</div>
+                    <p id="modal-task" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="text-xs font-bold uppercase tracking-wider text-blue-500 mb-1">2. Архитектурное и аналитическое решение</div>
+                    <p id="modal-solution" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-500 mb-1">3. Измеримый Business Value</div>
+                    <p id="modal-result" class="text-sm font-medium text-slate-900 dark:text-white leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+                <button onclick="closeCaseModal()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition">
+                    Закрыть карточку
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Главный контейнер дашборда -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ ИНСТРУМЕНТОВ BI (Control Bar) -->
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 px-4 py-3 rounded-2xl shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20">
+                    BI
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Executive Portfolio Analytics</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+                            Открыта к офферам
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Интерактивный дашборд компетенций • Обновлено: 2026</p>
+                </div>
+            </div>
+
+            <!-- Переключатель аудитории (Линза просмотра: HR / IT Тимлид / Полный) + Тема -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <div class="flex items-center bg-slate-100 dark:bg-slate-850 p-1 rounded-xl border border-slate-200 dark:border-slate-800" role="group" aria-label="Фильтр аудитории">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 px-2 hidden md:inline">Фокус:</span>
+                    <button onclick="setAudienceMode('all')" id="btn-mode-all" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition">
+                        Весь профиль
+                    </button>
+                    <button onclick="setAudienceMode('hr')" id="btn-mode-hr" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                        Для HR & Бизнеса
+                    </button>
+                    <button onclick="setAudienceMode('lead')" id="btn-mode-lead" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                        Для IT Тимлида
+                    </button>
+                </div>
+
+                <!-- Кнопка смены темы (Dark / Light) -->
+                <button onclick="toggleTheme()" title="Переключить тему оформления" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">
+                    <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- БАННЕР ПРОФИЛЯ КАНДИДАТА И КОНТАКТЫ -->
+        <header class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+            <!-- Декоративный градиент -->
+            <div class="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 dark:bg-blue-500/10 rounded-full blur-3xl -mr-24 -mt-24 pointer-events-none"></div>
+            <div class="absolute bottom-0 left-1/3 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl -mb-24 pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                            Аналитик-разработчик
+                        </span>
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            BI-разработчик
+                        </span>
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-600/15 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                            Analytics Engineer (DWH / BI)
+                        </span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                        Сметанина Виктория Сергеевна
+                    </h1>
+
+                    <p id="dynamic-summary" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Строю полный цикл аналитики: от проектирования витрин данных и семантического слоя в <span class="font-semibold text-blue-500">Greenplum</span> до дашбордов для ТОП-менеджмента банка (<span class="font-semibold text-emerald-500">MAU ~ 4 000</span>) и автоматизации <span class="font-semibold text-purple-500">Data Quality</span> на базе AI-агентов. Сочетаю 5+ лет инженерной аналитики с глубокой экспертизой в корпоративных финансах и HR-метриках (P&L, CF, бюджетирование; общий стаж — 8 лет 3 мес.).
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-1">
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Москва (м. Профсоюзная)
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            Удаленная работа • Гибрид • Офис
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"></path></svg>
+                            Готова к командировкам • Английский B2
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Блок быстрых контактов (кликабельное копирование) -->
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+                    <button onclick="copyContact('@v19ctory', 'Telegram @v19ctory скопирован!')" class="group flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/20 transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.692-1.653-1.123-2.678-1.799-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.139-5.062 3.345-.479.329-.913.489-1.302.481-.428-.008-1.252-.241-1.865-.44-.752-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.121.099.155.232.171.326.016.094.036.308.02.475z"/></svg>
+                            <span>tg: @v19ctory</span>
+                        </span>
+                        <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-md group-hover:bg-white/30">Копировать</span>
+                    </button>
+
+                    <button onclick="copyContact('+7 924 307-23-70', 'Телефон +7 924 307-23-70 скопирован!')" class="group flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                            <span>+7 (924) 307-23-70</span>
+                        </span>
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </button>
+
+                    <button onclick="copyContact('viktoria.canobu@gmail.com', 'Email скопирован в буфер!')" class="group flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <span>viktoria.canobu@gmail.com</span>
+                        </span>
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- СЕТКА ИЗ 6 KPI-КАРТОЧЕК (Impact + Scale) -->
+        <section aria-label="Ключевые показатели эффективности">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <!-- KPI 1 -->
+                <div data-audience="hr lead" class="kpi-card card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Time-to-Market</span>
+                        <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </span>
+                    </div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white">3 дня → 15 мин</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ускорение сборки управленческой отчетности (0% ошибок)</p>
+                </div>
+
+                <!-- KPI 2 -->
+                <div data-audience="lead" class="kpi-card card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Масштаб DWH</span>
+                        <span class="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path></svg>
+                        </span>
+                    </div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white">700+ объектов</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Миграция схем, таблиц и Views в Greenplum без простоев</p>
+                </div>
+
+                <!-- KPI 3 -->
+                <div data-audience="hr" class="kpi-card card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Охват BI (MAU)</span>
+                        <span class="p-1.5 rounded-lg bg-purple-500/10 text-purple-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </span>
+                    </div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white">~4 000 юзеров</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">30+ BI-дашбордов с нуля для 10+ подразделений и ТОП-менеджмента банка</p>
+                </div>
+
+                <!-- KPI 4 -->
+                <div data-audience="hr lead" class="kpi-card card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Качество и CSAT</span>
+                        <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                        </span>
+                    </div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white">CSAT 99,4%</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Удовлетворенность пользователей и ~100% точность данных</p>
+                </div>
+
+                <!-- KPI 5 -->
+                <div data-audience="lead" class="kpi-card card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">AI & Data Quality</span>
+                        <span class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </span>
+                    </div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white">-70% рутины</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">400+ автотестов Data Quality на базе AI-агентов</p>
+                </div>
+
+                <!-- KPI 6 -->
+                <div data-audience="hr" class="kpi-card card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Фин. экспертиза</span>
+                        <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </span>
+                    </div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white">600+ млн ₽</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Защита маржинальности по 100+ контрактам</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- СРЕДНИЙ УРОВЕНЬ: РАДАР КОМПЕТЕНЦИЙ + КАРЬЕРНЫЙ ТАЙМЛАЙН -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Левый блок (5 колонок): T-Shaped Competency Radar -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-lg font-bold">Профиль T-Shaped Эксперта</h2>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500">DWH • BI • Финансы • AI</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Баланс инженерной глубины (DWH/SQL/AI) и понимания экономики бизнеса</p>
+                </div>
+
+                <div class="relative w-full h-72 sm:h-80 flex items-center justify-center">
+                    <canvas id="radarChart"></canvas>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850">
+                        <span class="text-slate-400 block">Суперсила №1</span>
+                        <span class="font-semibold text-blue-500">DWH + Greenplum + AI</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850">
+                        <span class="text-slate-400 block">Суперсила №2</span>
+                        <span class="font-semibold text-emerald-500">BI-архитектура + P&L/HR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правый блок (7 колонок): Интерактивная карьерная траектория -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <h2 class="text-lg font-bold">Карьерная эволюция (8 лет 3 мес.)</h2>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Нажмите на компанию для просмотра деталей</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Путь от финансового моделирования и HR/BI-отчетности к промышленным DWH-системам</p>
+
+                    <!-- Интерактивные вкладки опыта работы -->
+                    <div class="space-y-3" id="experience-list">
+                        <!-- Сбербанк -->
+                        <div onclick="selectJob(0)" id="job-card-0" class="job-card cursor-pointer p-4 rounded-xl border-2 border-blue-500 bg-blue-500/5 dark:bg-blue-500/10 transition">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                    <h3 class="font-bold text-sm sm:text-base">ПАО Сбербанк</h3>
+                                    <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">3 года 2 мес.</span>
+                                </div>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Ноя 2023 — сейчас</span>
+                            </div>
+                            <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-1">Аналитик-разработчик | BI-разработчик | Data Engineer</div>
+                            <div id="job-details-0" class="mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                                <p>• Полный цикл подготовки данных в <strong>Greenplum</strong> (DDL/DML, Incremental Load, партиционирование) и OLAP-кубов.</p>
+                                <p>• Миграция <strong>700+ объектов</strong> с 0% ошибок и генерация <strong>400+ автотестов Data Quality</strong> через AI-агентов (-70% ручного труда).</p>
+                                <p>• <strong>30+ дашбордов</strong> с нуля для ТОП-менеджмента банка (MAU ~ 4 000, CSAT 99,4%), реинжиниринг 20+ отчетов, вывод BI «Навигатор» на B2B-рынок и R&D 10+ BI-платформ.</p>
+                            </div>
+                        </div>
+
+                        <!-- ОРБИТА -->
+                        <div onclick="selectJob(1)" id="job-card-1" class="job-card cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 bg-slate-50/50 dark:bg-slate-850/50 transition">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                    <h3 class="font-bold text-sm sm:text-base">Группа IT-компаний «ОРБИТА»</h3>
+                                    <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">1 год</span>
+                                </div>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Дек 2022 — Ноя 2023</span>
+                            </div>
+                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">BI-аналитик / Финансовый менеджер</div>
+                            <div id="job-details-1" class="hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                                <p>• Сократила цикл сборки отчетности <strong>P&L и CF с 5 рабочих дней до 1–2 часов</strong> автоматической работы (~0% ошибок).</p>
+                                <p>• Создала с нуля <strong>30+ интерактивных дашбордов в Power BI</strong> (Power Query, DAX) для контроля финансовых KPI и защиты результатов перед руководством.</p>
+                                <p>• <strong>HR-аналитика и HR-дашборды:</strong> работала с HR-метриками компании, проектировала и строила HR-дашборды (численность, текучесть, ФОТ, загрузка и эффективность команд).</p>
+                                <p>• Настроила загрузку данных через <strong>REST API</strong> из ERP (1С БитФинанс) и CRM, проводила факторный план-факт анализ и управление ликвидностью.</p>
+                            </div>
+                        </div>
+
+                        <!-- Швабе -->
+                        <div onclick="selectJob(2)" id="job-card-2" class="job-card cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 bg-slate-50/50 dark:bg-slate-850/50 transition">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                    <h3 class="font-bold text-sm sm:text-base">ООО «Швабе» (Холдинг ГК РОСТЕХ)</h3>
+                                    <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">1 год 1 мес.</span>
+                                </div>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Ноя 2021 — Ноя 2022</span>
+                            </div>
+                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Экономист / Финансовый аналитик</div>
+                            <div id="job-details-2" class="hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                                <p>• Защитила ценообразование и маржинальность <strong>100+ контрактов на общую сумму свыше 600 млн руб.</strong></p>
+                                <p>• Внедрила динамический платежный календарь, план-факт бюджетирование и расчет маржинальности по каждому договору.</p>
+                                <p>• Разработала <strong>50+ стандартизированных аналитических моделей</strong> в Excel для подразделений компании.</p>
+                            </div>
+                        </div>
+
+                        <!-- Ранний опыт -->
+                        <div onclick="selectJob(3)" id="job-card-3" class="job-card cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 bg-slate-50/50 dark:bg-slate-850/50 transition">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                                    <h3 class="font-bold text-sm sm:text-base">MODIS • ФИНАМ • FinTech-стартап • Фриланс</h3>
+                                    <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">3 года+</span>
+                                </div>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Сен 2018 — Ноя 2021</span>
+                            </div>
+                            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Финансовый контролер / Стажер / Лидер проекта</div>
+                            <div id="job-details-3" class="hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                                <p>• <strong>MODIS:</strong> контроль бюджетных лимитов, план-факт анализ и корректировки в <strong>SAP</strong>, сводки для ТОП-менеджмента.</p>
+                                <p>• <strong>ФИНАМ & FinTech-проект:</strong> прототип алгоритма на <strong>Python</strong> (REST API, парсинг, скоринг акций); финалист конкурсов «Преактум» (Москва) и «Дальневосточный старт» (Владивосток).</p>
+                                <p>• <strong>Фриланс:</strong> внедрение динамических финансовых моделей (P&L, BS, CF) для компаний малого и среднего бизнеса.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- МАТРИЦА ТЕХНОЛОГИЧЕСКОГО СТЕКА (Интерактивные фильтры + График владения) -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-lg font-bold">Технологический стек и матрица компетенций</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Выберите домен, чтобы отфильтровать инструменты и обновить график глубины владения</p>
+                </div>
+
+                <!-- Вкладки категорий навыков -->
+                <div class="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-850 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <button onclick="filterSkills('all')" id="skill-tab-all" class="skill-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">
+                        Все навыки
+                    </button>
+                    <button onclick="filterSkills('dwh')" id="skill-tab-dwh" class="skill-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                        DWH & Базы данных
+                    </button>
+                    <button onclick="filterSkills('bi')" id="skill-tab-bi" class="skill-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                        BI & Визуализация
+                    </button>
+                    <button onclick="filterSkills('ai')" id="skill-tab-ai" class="skill-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                        Python, AI & API
+                    </button>
+                    <button onclick="filterSkills('fin')" id="skill-tab-fin" class="skill-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+                        Финансы, HR & Управление
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- График Bar Chart уровня владения -->
+                <div class="lg:col-span-6 h-72">
+                    <canvas id="skillsBarChart"></canvas>
+                </div>
+
+                <!-- Бейджи и карточки инструментов -->
+                <div class="lg:col-span-6">
+                    <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Генерируется через JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- КЕЙСЫ И BUSINESS VALUE (Интерактивный Explorer) -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold">Кейсы и измеримый Business Value</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Кликните на любую карточку, чтобы открыть разбор по схеме «Задача → Решение → Результат»</p>
+                </div>
+
+                <!-- Фильтр кейсов -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="filterCases('all')" id="case-filter-all" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition">Все кейсы (6)</button>
+                    <button onclick="filterCases('dwh')" id="case-filter-dwh" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">DWH & Миграция</button>
+                    <button onclick="filterCases('bi')" id="case-filter-bi" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">BI & ТОП-менеджмент</button>
+                    <button onclick="filterCases('fin')" id="case-filter-fin" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">Финансы, HR & Power BI</button>
+                </div>
+            </div>
+
+            <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Генерируется через JS -->
+            </div>
+        </section>
+
+        <!-- НИЖНИЙ УРОВЕНЬ: ОБРАЗОВАНИЕ И ЛИЧНОСТЬ -->
+        <footer class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Образование и сертификация (7 колонок) -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-bold">Академический фундамент и курсы</h2>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">Топ 1% выпускников</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-xs text-blue-500 font-bold mb-1">
+                            <span>МАГИСТРАТУРА • 2025</span>
+                            <span>Балл: 8,04 / 10</span>
+                        </div>
+                        <h3 class="font-bold text-sm">НИУ «Высшая школа экономики»</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Высшая школа бизнеса, «Бизнес-информатика»</p>
+                        <div class="mt-2.5 inline-block px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-xs font-semibold">
+                            Топ 1% • 1-е место в рейтинге выпускников 2025
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-xs text-blue-500 font-bold mb-1">
+                            <span>БАКАЛАВРИАТ • 2021</span>
+                            <span>Балл: 4,96 / 5,0</span>
+                        </div>
+                        <h3 class="font-bold text-sm">Дальневосточный федеральный университет</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Школа экономики и менеджмента, «Экономика»</p>
+                        <div class="mt-2.5 inline-block px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-500 text-xs font-semibold">
+                            Топ-100 лучших выпускников ДВФУ 2021
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Профильное повышение квалификации:</div>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">Яндекс.Практикум: DataLens (2025)</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">Яндекс.Практикум: Дата-инженер (2024)</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">Актион: Финансовый директор (2023)</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">РАНХиГС: Стратегия бизнеса (2020)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Личность, драйв и масштаб (5 колонок) -->
+            <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white border border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-8 -bottom-8 w-40 h-40 bg-blue-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-lg font-bold">Драйв и личность вне кода</h2>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-blue-300 font-medium">Soft Skills & Масштаб</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                        Состою в профессиональном сообществе аналитиков и дата-инженеров, участвую в конференциях и митапах, открыта к выступлениям и преподаванию. Отмечена грамотой благодарности за высокие рабочие достижения.
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-white/5 p-3.5 rounded-xl border border-white/10">
+                        Вне работы люблю масштаб и сложные маршруты: проехала за рулем более <span class="text-amber-400 font-bold">100 000 км</span> в автопутешествиях по разным городам и странам, сама проектирую логистику поездок, умею водить <span class="text-emerald-400 font-bold">лодку и трактор :)</span>
+                    </p>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                    <span class="font-semibold text-blue-300">Спорт и энергия:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-md bg-white/10">Картинг</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white/10">Бадминтон</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white/10">Бильярд</span>
+                        <span class="px-2.5 py-1 rounded-md bg-white/10">Силовые тренировки</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- ДАННЫЕ ДЛЯ ИНТЕРАКТИВНЫХ КОМПОНЕНТОВ ---
+
+        // 1. Данные по навыкам по категориям
+        const skillsData = {
+            all: {
+                labels: ['SQL & Greenplum', 'Power BI / BI-системы', 'Корп. финансы (P&L/CF)', 'DWH & OLAP-кубы', 'Data Quality & AI-агенты', 'HR-аналитика & Метрики', 'Python & REST API'],
+                values: [96, 98, 95, 94, 91, 90, 86],
+                cards: [
+                    { name: 'SQL (DDL/DML, Window, CTE)', level: 'Продвинутый', desc: 'Incremental Load, партиционирование, ключи распределения, Query Tuning' },
+                    { name: 'Greenplum / PostgreSQL / ClickHouse', level: 'Продвинутый', desc: 'Проектирование витрин (Data Marts), миграция 700+ объектов' },
+                    { name: 'Power BI / DataLens / Навигатор', level: 'Эксперт', desc: 'DAX, Power Query, кастомные геокарты, алертинг, 60+ дашбордов' },
+                    { name: 'AI-агенты & Data Quality (DQ)', level: 'Продвинутый', desc: 'Кодогенерация SQL, реинжиниринг формул, 400+ автотестов DQ' },
+                    { name: 'Корп. финансы и HR-аналитика', level: 'Эксперт', desc: 'P&L, CF, бюджетирование, HR-метрики и HR-дашборды в Power BI' },
+                    { name: 'Python & REST API', level: 'Уверенный', desc: 'Автоматизация ETL, синтетические датасеты, скоринг, парсинг' }
+                ]
+            },
+            dwh: {
+                labels: ['Модульный SQL (DDL/DML)', 'Greenplum (MPP DWH)', 'OLAP & Semantic Layer', 'Incremental Load & Tuning', 'PostgreSQL', 'dbt & Apache Airflow', 'ClickHouse'],
+                values: [97, 95, 94, 93, 90, 82, 80],
+                cards: [
+                    { name: 'Greenplum & MPP-архитектура', level: 'Продвинутый', desc: 'Распределение ключей, полиморфное партиционирование, оптимизация витрин' },
+                    { name: 'SQL DDL/DML & Git', level: 'Эксперт', desc: 'Сложные CTE, оконные функции, рефакторинг, версионирование кода' },
+                    { name: 'OLAP-кубы & Semantic Layer', level: 'Продвинутый', desc: 'Модели фактов и измерений, справочники НСИ, ускорение загрузки в 2–3 раза' },
+                    { name: 'ETL/ELT, Airflow & dbt', level: 'Уверенный', desc: 'Оркестрация пайплайнов, инкрементальные загрузки (0% ошибок)' }
+                ]
+            },
+            bi: {
+                labels: ['UX/UI Архитектура дашбордов', 'Power BI (DAX / Power Query)', 'BI-платформа «Навигатор»', 'Yandex DataLens', 'Проактивный алертинг', 'CustDev & R&D платформ'],
+                values: [98, 97, 96, 92, 94, 90],
+                cards: [
+                    { name: 'Power BI (DAX, Power Query)', level: 'Эксперт', desc: '30+ дашбордов с нуля (P&L, CF, HR-дашборды), сложные меры на DAX' },
+                    { name: 'Enterprise BI & ТОП-менеджмент', level: 'Эксперт', desc: 'Аудитория MAU ~ 4 000, CSAT 99,4%, кастомные геокарты, алертинг' },
+                    { name: 'Yandex DataLens', level: 'Продвинутый', desc: 'Сертификация Яндекс.Практикум (2025), аналитические витрины' },
+                    { name: 'R&D & Импортозамещение', level: 'Продвинутый', desc: 'Сравнительный анализ 10+ российских BI-систем и вывод демо на B2B' }
+                ]
+            },
+            ai: {
+                labels: ['AI-агенты для кодогенерации', 'Автоматизация Data Quality', 'Генерация синтетических данных', 'Python (ETL / Аналитика)', 'REST API & Postman', 'Git & CI/CD практики'],
+                values: [94, 95, 92, 86, 88, 87],
+                cards: [
+                    { name: 'AI-агенты & LLM', level: 'Продвинутый', desc: 'Генерация SQL-кода и реинжиниринг сложных расчетных формул' },
+                    { name: 'Data Quality Фреймворк', level: 'Продвинутый', desc: '400+ автотестов валидации при миграции, снижение ручного труда на 70%' },
+                    { name: 'Python & Синтетика', level: 'Уверенный', desc: 'Подготовка обезличенных датасетов для B2B-демо и тестирование' },
+                    { name: 'REST API & Интеграции', level: 'Уверенный', desc: 'Выгрузка и валидация данных из ERP/CRM и внешних источников' }
+                ]
+            },
+            fin: {
+                labels: ['Управленческий учет (P&L, CF)', 'Финансовое моделирование', 'Бюджетирование и План-факт', 'Ценообразование контрактов', 'HR-аналитика и HR-дашборды', 'SAP / 1С БитФинанс / Excel'],
+                values: [98, 97, 96, 94, 90, 95],
+                cards: [
+                    { name: 'Отчетность P&L, CF, BS', level: 'Эксперт', desc: 'Автоматизация закрытия периода с 5 дней до 1–2 часов' },
+                    { name: 'HR-аналитика и HR-метрики', level: 'Продвинутый', desc: 'Построение HR-дашбордов (текучесть, ФОТ, загрузка, KPI команд)' },
+                    { name: 'Защита контрактов (600+ млн ₽)', level: 'Эксперт', desc: '100+ расчетно-калькуляционных материалов для крупных заказчиков' },
+                    { name: 'ERP и Казначейство', level: 'Продвинутый', desc: 'SAP, 1С БитФинанс, динамический платежный календарь' }
+                ]
+            }
+        };
+
+        // 2. Данные кейсов для модального окна
+        const casesData = [
+            {
+                id: 0,
+                category: 'dwh',
+                badge: 'DWH & AI-автоматизация',
+                badgeColor: 'bg-blue-500/15 text-blue-500',
+                metric: '700+ объектов • 0% ошибок',
+                title: 'Бесшовная миграция DWH и 400+ AI-тестов Data Quality',
+                company: 'ПАО Сбербанк • Greenplum, SQL DDL/DML, AI-агенты, Git',
+                task: 'Перенести критически важную управленческую отчетность и кодовую базу на новые сервисы обработки данных без остановки бизнеса и риска искажения цифр для ТОП-менеджмента банка.',
+                solution: 'Провела миграцию свыше 700 элементов (схем, таблиц и Views), выполнила рефакторинг SQL-кода и очистку репозиториев. Разработала AI-агентов для генерации SQL и создала более 400 файлов автотестов Data Quality на синтетических датасетах.',
+                result: 'Нулевая частота ошибок при миграции, достоверность отчетности ~100%, рост производительности в 2–3 раза и сокращение доли ручного труда на валидацию и кодогенерацию на 70%.',
+                tags: ['Greenplum', 'SQL DDL/DML', 'AI-агенты', 'Data Quality', 'Git']
+            },
+            {
+                id: 1,
+                category: 'dwh',
+                badge: 'ETL & OLAP Оптимизация',
+                badgeColor: 'bg-emerald-500/15 text-emerald-500',
+                metric: '3 дня → 15 минут',
+                title: 'Ускорение плановой управленческой отчетности в 20+ раз',
+                company: 'ПАО Сбербанк • ETL, OLAP-кубы, DWH',
+                task: 'Сбор и консолидация управленческих данных во время плановой кампании занимали 3 рабочих дня ручного труда, что тормозило принятие решений и создавало риск человеческого фактора.',
+                solution: 'Разработала специализированный ETL-инструмент, перестроила логику выгрузки из OLAP-кубов и внедрила оптимизированную расчетную модель в системе планирования, устранив избыточные шаги.',
+                result: 'Time-to-market управленческих данных сократился с 3 рабочих дней до 15 минут полностью автоматизированной работы с 0% ошибок.',
+                tags: ['ETL/ELT', 'OLAP-кубы', 'Моделирование расчетов', 'Автоматизация']
+            },
+            {
+                id: 2,
+                category: 'bi',
+                badge: 'BI & ТОП-менеджмент',
+                badgeColor: 'bg-purple-500/15 text-purple-500',
+                metric: 'MAU ~ 4 000 • CSAT 99,4%',
+                title: 'Экосистема из 30+ дашбордов с нуля для ТОП-менеджмента банка',
+                company: 'ПАО Сбербанк • Enterprise BI, UX/UI, Алертинг',
+                task: 'Обеспечить руководителей 10+ функциональных и региональных подразделений, а также ТОП-менеджмент банка оперативной аналитикой и проактивными оповещениями.',
+                solution: 'Спроектировала и вывела в пром 30+ дашбордов с нуля (>90% кастомных виджетов, геокарты, сквозная кросс-фильтрация, рассылка алертов ТОП-менеджменту банка). Провела реинжиниринг еще 20+ отчетов и передала продукты в сопровождение по документации в Confluence.',
+                result: 'Суммарная активная аудитория достигла ~4 000 пользователей в месяц (MAU), точность данных доведена до 100%, а удовлетворенность пользователей (CSAT) выросла до 99,4%.',
+                tags: ['30+ дашбордов', 'ТОП-менеджмент банка', 'UX/UI BI', 'Геокарты', 'Confluence']
+            },
+            {
+                id: 3,
+                category: 'bi',
+                badge: 'Product BI & B2B Рынок',
+                badgeColor: 'bg-amber-500/15 text-amber-500',
+                metric: '10+ отраслевых демо • B2B',
+                title: 'Вывод BI-сервиса «Навигатор» на внешний рынок и R&D',
+                company: 'ПАО Сбербанк • CustDev, Синтетические данные, R&D',
+                task: 'Повысить коммерческую привлекательность корпоративной BI-платформы «Навигатор» для крупных внешних заказчиков из разных секторов экономики и оценить альтернативы на рынке.',
+                solution: 'Провела серию CustDev-интервью, подготовила синтетические датасеты и собрала 10+ отраслевых демо-дашбордов (образование, туризм, строительство, медицина) с демо-презентацией. Параллельно провела R&D-исследование 10+ российских BI-платформ.',
+                result: 'Сформирован готовый продуктовый портфель для пресейла крупным корпоративным клиентам и подготовлена экспертная база по выбору целевого BI-стека.',
+                tags: ['CustDev', 'B2B Pre-sale', 'Синтетические данные', 'R&D BI-платформ']
+            },
+            {
+                id: 4,
+                category: 'fin',
+                badge: 'Финансы, HR & Power BI',
+                badgeColor: 'bg-cyan-500/15 text-cyan-500',
+                metric: '5 дней → 1–2 часа',
+                title: 'Сквозная финансовая и HR-аналитика в Power BI (30+ дашбордов)',
+                company: 'Группа IT-компаний «ОРБИТА» • Power BI, DAX, HR-метрики, REST API',
+                task: 'Ежемесячное закрытие управленческой отчетности (P&L и CF) требовало до 5 рабочих дней ручной сводки из ERP и CRM, а руководству не хватало прозрачной аналитики по HR-метрикам и загрузке команд.',
+                solution: 'Спроектировала сквозной BI-дашборд P&L/CF с автозагрузкой из ERP и через REST API (Power Query, DAX). Построила интерактивные HR-дашборды на базе ключевых HR-метрик (численность, текучесть, ФОТ, утилизация персонала) и более 30 дашбордов KPI.',
+                result: 'Срок подготовки финансовой отчетности сократился с 5 рабочих дней до 1–2 часов автоматической работы (~0% ошибок), а бизнес получил прозрачный мониторинг как финансов, так и HR-показателей.',
+                tags: ['Power BI', 'DAX & Power Query', 'P&L / CF', 'HR-дашборды', 'REST API']
+            },
+            {
+                id: 5,
+                category: 'dwh',
+                badge: 'OLAP & Архитектура витрин',
+                badgeColor: 'bg-indigo-500/15 text-indigo-500',
+                metric: 'Ускорение загрузки в 2–3 раза',
+                title: 'Реинжиниринг OLAP-кубов и семантического слоя DWH в Greenplum',
+                company: 'ПАО Сбербанк • Greenplum, OLAP-кубы, DDL/SQL Tuning',
+                task: 'Тяжелые запросы при построении многомерных отчетов по большим массивам данных требовали оптимизации структуры хранения, справочников и семантического слоя.',
+                solution: 'Спроектировала два OLAP-куба, провела реинжиниринг слоя витрин (Data Marts) и семантического слоя DWH: оптимизировала DDL/SQL-структуру таблиц фактов, измерений и справочников в Greenplum, провела функциональное и нагрузочное тестирование.',
+                result: 'Точность данных повышена до 100%, скорость загрузки кубов и отчетов выросла в несколько раз, а индекс удовлетворенности пользователей достиг 99,4%.',
+                tags: ['OLAP-кубы', 'Data Marts', 'Greenplum', 'Нагрузочное тестирование']
+            }
+        ];
+
+        // --- ИНИЦИАЛИЗАЦИЯ ГРАФИКОВ CHART.JS ---
+        let radarChartInstance = null;
+        let barChartInstance = null;
+
+        function getChartColors() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return {
+                text: isDark ? '#cbd5e1' : '#334155',
+                grid: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)',
+                angleLines: isDark ? 'rgba(148, 163, 184, 0.18)' : 'rgba(15, 23, 42, 0.12)'
+            };
+        }
+
+        function initCharts() {
+            const colors = getChartColors();
+
+            // 1. Radar Chart (T-Shaped профиль)
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            if (radarChartInstance) radarChartInstance.destroy();
+            radarChartInstance = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'DWH & Greenplum',
+                        'BI & Визуализация',
+                        'Корп. финансы (P&L)',
+                        'AI-агенты & DQ',
+                        'HR-аналитика & KPI',
+                        'Product & ТОП-менеджмент'
+                    ],
+                    datasets: [{
+                        label: 'Уровень экспертизы (%)',
+                        data: [95, 98, 95, 91, 90, 93],
+                        backgroundColor: 'rgba(59, 130, 246, 0.22)',
+                        borderColor: '#3b82f6',
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#3b82f6',
+                        borderWidth: 2.5,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#38bdf8',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (ctx) => ` Уровень: ${ctx.raw}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            min: 50,
+                            max: 100,
+                            ticks: { display: false, stepSize: 10 },
+                            grid: { color: colors.grid },
+                            angleLines: { color: colors.angleLines },
+                            pointLabels: {
+                                color: colors.text,
+                                font: { size: 11, weight: '600', family: 'Inter' }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Bar Chart (Уровень владения инструментами)
+            updateSkillsChart('all');
+        }
+
+        function updateSkillsChart(category) {
+            const colors = getChartColors();
+            const data = skillsData[category];
+            const barCtx = document.getElementById('skillsBarChart').getContext('2d');
+
+            if (barChartInstance) barChartInstance.destroy();
+            barChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Глубина владения (%)',
+                        data: data.values,
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.85)',
+                            'rgba(16, 185, 129, 0.85)',
+                            'rgba(139, 92, 246, 0.85)',
+                            'rgba(6, 182, 212, 0.85)',
+                            'rgba(245, 158, 11, 0.85)',
+                            'rgba(99, 102, 241, 0.85)',
+                            'rgba(20, 184, 166, 0.85)'
+                        ],
+                        borderRadius: 8,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (ctx) => ` Уровень владения: ${ctx.raw}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 100,
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.text, font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: colors.text, font: { size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- ИНТЕРАКТИВНЫЕ ФУНКЦИИ UI ---
+
+        // Переключение вкладок стека
+        function filterSkills(category) {
+            document.querySelectorAll('.skill-tab').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300');
+            });
+            const activeBtn = document.getElementById(`skill-tab-${category}`);
+            activeBtn.classList.add('bg-blue-600', 'text-white');
+            activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+
+            updateSkillsChart(category);
+
+            const grid = document.getElementById('skills-grid');
+            const cards = skillsData[category].cards;
+            grid.innerHTML = cards.map(card => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800 hover:border-blue-500/40 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">${card.name}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-500 shrink-0">${card.level}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">${card.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        // Раскрытие карточек опыта работы
+        function selectJob(index) {
+            for (let i = 0; i < 4; i++) {
+                const card = document.getElementById(`job-card-${i}`);
+                const details = document.getElementById(`job-details-${i}`);
+                if (i === index) {
+                    card.classList.add('border-2', 'border-blue-500', 'bg-blue-500/5', 'dark:bg-blue-500/10');
+                    card.classList.remove('border', 'border-slate-200', 'dark:border-slate-800');
+                    details.classList.remove('hidden');
+                } else {
+                    card.classList.remove('border-2', 'border-blue-500', 'bg-blue-500/5', 'dark:bg-blue-500/10');
+                    card.classList.add('border', 'border-slate-200', 'dark:border-slate-800');
+                    details.classList.add('hidden');
+                }
+            }
+        }
+
+        // Отрисовка и фильтрация кейсов
+        function filterCases(filter) {
+            document.querySelectorAll('.case-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300');
+            });
+            const activeBtn = document.getElementById(`case-filter-${filter}`);
+            activeBtn.classList.add('bg-blue-600', 'text-white');
+            activeBtn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300');
+
+            const filtered = filter === 'all' ? casesData : casesData.filter(c => c.category === filter);
+            const grid = document.getElementById('cases-grid');
+            grid.innerHTML = filtered.map(c => `
+                <div onclick="openCaseModal(${c.id})" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 rounded-2xl p-5 shadow-sm transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${c.badgeColor}">${c.badge}</span>
+                            <span class="text-xs font-extrabold text-emerald-500">${c.metric}</span>
+                        </div>
+                        <h3 class="font-bold text-base group-hover:text-blue-500 transition mb-2">${c.title}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">${c.result}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                        <span class="text-slate-400">${c.company.split('•')[0]}</span>
+                        <span class="font-semibold text-blue-500 group-hover:translate-x-1 transition-transform">Подробнее →</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Модальное окно кейса
+        function openCaseModal(id) {
+            const c = casesData.find(item => item.id === id);
+            if (!c) return;
+
+            const badgeEl = document.getElementById('modal-badge');
+            badgeEl.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mb-3 ${c.badgeColor}`;
+            badgeEl.textContent = `${c.badge} • ${c.metric}`;
+
+            document.getElementById('modal-title').textContent = c.title;
+            document.getElementById('modal-company').textContent = c.company;
+            document.getElementById('modal-task').textContent = c.task;
+            document.getElementById('modal-solution').textContent = c.solution;
+            document.getElementById('modal-result').textContent = c.result;
+
+            document.getElementById('modal-tags').innerHTML = c.tags.map(t =>
+                `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${t}</span>`
+            ).join('');
+
+            const modal = document.getElementById('case-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCaseModal() {
+            const modal = document.getElementById('case-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Переключатель линзы просмотра (Весь профиль / HR / IT Тимлид)
+        function setAudienceMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300');
+            });
+            const active = document.getElementById(`btn-mode-${mode}`);
+            active.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            active.classList.remove('text-slate-600', 'dark:text-slate-300');
+
+            const summary = document.getElementById('dynamic-summary');
+            const kpis = document.querySelectorAll('.kpi-card');
+
+            if (mode === 'all') {
+                summary.innerHTML = `Строю полный цикл аналитики: от проектирования витрин данных и семантического слоя в <span class="font-semibold text-blue-500">Greenplum</span> до дашбордов для ТОП-менеджмента банка (<span class="font-semibold text-emerald-500">MAU ~ 4 000</span>) и автоматизации <span class="font-semibold text-purple-500">Data Quality</span> на базе AI-агентов. Сочетаю 5+ лет инженерной аналитики с глубокой экспертизой в корпоративных финансах и HR-метриках (P&L, CF, бюджетирование; общий стаж — 8 лет 3 мес.).`;
+                kpis.forEach(card => card.classList.remove('role-highlight', 'role-dimmed'));
+            } else if (mode === 'hr') {
+                summary.innerHTML = `<span class="text-emerald-500 font-semibold">[Фокус HR & Бизнес]</span> Эксперт (Топ 1% рейтинга НИУ ВШЭ) с 8+ годами опыта: закрываю задачи под ключ без микроменеджмента, выступаю мостом между ТОП-менеджментом банка и разработкой. Охват дашбордов — <span class="font-semibold text-emerald-500">~4 000 пользователей (CSAT 99,4%)</span>, опыт построения финансовых (P&L/CF) и HR-дашбордов.`;
+                kpis.forEach(card => {
+                    const aud = card.getAttribute('data-audience');
+                    if (aud.includes('hr')) {
+                        card.classList.add('role-highlight');
+                        card.classList.remove('role-dimmed');
+                    } else {
+                        card.classList.remove('role-highlight');
+                        card.classList.add('role-dimmed');
+                    }
+                });
+                filterSkills('bi');
+            } else if (mode === 'lead') {
+                summary.innerHTML = `<span class="text-blue-500 font-semibold">[Фокус IT Тимлида]</span> Hands-on Analytics Engineer / BI Developer: пишу модульный <span class="font-semibold text-blue-500">SQL DDL/DML в Greenplum</span> (Incremental Load, партиционирование, ключи распределения), версионирую в Git, проектирую семантический слой OLAP-кубов и внедряю <span class="font-semibold text-purple-500">AI-агентов для автотестов Data Quality</span>.`;
+                kpis.forEach(card => {
+                    const aud = card.getAttribute('data-audience');
+                    if (aud.includes('lead')) {
+                        card.classList.add('role-highlight');
+                        card.classList.remove('role-dimmed');
+                    } else {
+                        card.classList.remove('role-highlight');
+                        card.classList.add('role-dimmed');
+                    }
+                });
+                filterSkills('dwh');
+            }
+        }
+
+        // Копирование контактов в буфер обмена (с fallback через execCommand)
+        function copyContact(text, msg) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg);
+            } catch (err) {
+                showToast('Не удалось скопировать: ' + text);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // Переключение светлой и темной темы
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            initCharts();
+        }
+
+        // Закрытие модалки по клику вне карточки или по Escape
+        document.getElementById('case-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeCaseModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeCaseModal();
+        });
+
+        // Инициализация при загрузке страницы
+        window.onload = function() {
+            initCharts();
+            filterSkills('all');
+            filterCases('all');
+        };
+    </script>
+</body>
+</html>
