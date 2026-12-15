@@ -83,7 +83,7 @@
 
     <!-- Модальное окно для детального просмотра кейса -->
     <div id="case-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative transform transition-all">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative transform transition-all max-h-[90vh] overflow-y-auto">
             <button onclick="closeCaseModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -127,11 +127,11 @@
                     BI
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Executive Portfolio Analytics</span>
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
-                            Open to Senior Offers
+                            Открыта к Senior-офферам
                         </span>
                     </div>
                     <p class="text-xs text-slate-400 hidden sm:block">Интерактивный дашборд компетенций • Обновлено: 2026</p>
@@ -190,7 +190,7 @@
                     </h1>
 
                     <p id="dynamic-summary" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Строю полный цикл аналитики: от проектирования витрин данных и семантического слоя в <span class="font-semibold text-blue-500">Greenplum</span> до дашбордов для топ-менеджмента (<span class="font-semibold text-emerald-500">MAU ~ 4 000</span>) и автоматизации <span class="font-semibold text-purple-500">Data Quality</span> на базе AI-агентов. Сочетаю 5+ лет инженерной аналитики с глубокой экспертизой в корпоративных финансах (P&L, CF, бюджетирование; общий стаж — 8 лет 3 мес.).
+                        Строю полный цикл аналитики: от проектирования витрин данных и семантического слоя в <span class="font-semibold text-blue-500">Greenplum</span> до дашбордов для ТОП-менеджмента банка (<span class="font-semibold text-emerald-500">MAU ~ 4 000</span>) и автоматизации <span class="font-semibold text-purple-500">Data Quality</span> на базе AI-агентов. Сочетаю 5+ лет инженерной аналитики с глубокой экспертизой в корпоративных финансах и HR-метриках (P&L, CF, бюджетирование; общий стаж — 8 лет 3 мес.).
                     </p>
 
                     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-1">
@@ -222,7 +222,7 @@
                     <button onclick="copyContact('+7 924 307-23-70', 'Телефон +7 924 307-23-70 скопирован!')" class="group flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition">
                         <span class="flex items-center gap-2.5">
                             <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                            <span>+7 924 307-23-70</span>
+                            <span>+7 (924) 307-23-70</span>
                         </span>
                         <svg class="w-4 h-4 text-slate-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                     </button>
@@ -250,7 +250,7 @@
                         </span>
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 dark:text-white">3 дня → 15 мин</div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Автоматизация выгрузки OLAP и ETL с 0% ошибок</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ускорение сборки управленческой отчетности (0% ошибок)</p>
                 </div>
 
                 <!-- KPI 2 -->
@@ -262,7 +262,7 @@
                         </span>
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 dark:text-white">700+ объектов</div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Миграция схем, таблиц и Views в Greenplum (0% сбоев)</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Миграция схем, таблиц и Views в Greenplum без простоев</p>
                 </div>
 
                 <!-- KPI 3 -->
@@ -274,7 +274,7 @@
                         </span>
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 dark:text-white">~4 000 юзеров</div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">30+ дашбордов с нуля для 10+ блоков и C-level</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">30+ BI-дашбордов с нуля для 10+ подразделений и ТОП-менеджмента банка</p>
                 </div>
 
                 <!-- KPI 4 -->
@@ -286,7 +286,7 @@
                         </span>
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 dark:text-white">CSAT 99,4%</div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">~100% достоверность и ускорение кубов в 2–3 раза</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Удовлетворенность пользователей и ~100% точность данных</p>
                 </div>
 
                 <!-- KPI 5 -->
@@ -298,7 +298,7 @@
                         </span>
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 dark:text-white">-70% рутины</div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">400+ автотестов DQ и генерация SQL через AI-агентов</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">400+ автотестов Data Quality на базе AI-агентов</p>
                 </div>
 
                 <!-- KPI 6 -->
@@ -310,7 +310,7 @@
                         </span>
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 dark:text-white">600+ млн ₽</div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Защита маржинальности 100+ контрактов и P&L/CF</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Защита маржинальности по 100+ контрактам</p>
                 </div>
             </div>
         </section>
@@ -322,7 +322,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <h2 class="text-lg font-bold">Профиль T-Shaped Эксперта</h2>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500">Индекс: 93 / 100</span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500">DWH • BI • Финансы • AI</span>
                     </div>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Баланс инженерной глубины (DWH/SQL/AI) и понимания экономики бизнеса</p>
                 </div>
@@ -338,7 +338,7 @@
                     </div>
                     <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850">
                         <span class="text-slate-400 block">Суперсила №2</span>
-                        <span class="font-semibold text-emerald-500">BI-архитектура + P&L/CF</span>
+                        <span class="font-semibold text-emerald-500">BI-архитектура + P&L/HR</span>
                     </div>
                 </div>
             </div>
@@ -350,7 +350,7 @@
                         <h2 class="text-lg font-bold">Карьерная эволюция (8 лет 3 мес.)</h2>
                         <span class="text-xs text-slate-500 dark:text-slate-400">Нажмите на компанию для просмотра деталей</span>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Путь от финансового моделирования к проектированию промышленных DWH и BI-систем</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Путь от финансового моделирования и HR/BI-отчетности к промышленным DWH-системам</p>
 
                     <!-- Интерактивные вкладки опыта работы -->
                     <div class="space-y-3" id="experience-list">
@@ -368,7 +368,7 @@
                             <div id="job-details-0" class="mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
                                 <p>• Полный цикл подготовки данных в <strong>Greenplum</strong> (DDL/DML, Incremental Load, партиционирование) и OLAP-кубов.</p>
                                 <p>• Миграция <strong>700+ объектов</strong> с 0% ошибок и генерация <strong>400+ автотестов Data Quality</strong> через AI-агентов (-70% ручного труда).</p>
-                                <p>• <strong>30+ дашбордов</strong> с нуля (MAU ~ 4 000, CSAT 99,4%), реинжиниринг 20+ отчетов, вывод BI «Навигатор» на B2B-рынок и R&D 10+ BI-платформ.</p>
+                                <p>• <strong>30+ дашбордов</strong> с нуля для ТОП-менеджмента банка (MAU ~ 4 000, CSAT 99,4%), реинжиниринг 20+ отчетов, вывод BI «Навигатор» на B2B-рынок и R&D 10+ BI-платформ.</p>
                             </div>
                         </div>
 
@@ -385,8 +385,9 @@
                             <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">BI-аналитик / Финансовый менеджер</div>
                             <div id="job-details-1" class="hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
                                 <p>• Сократила цикл сборки отчетности <strong>P&L и CF с 5 рабочих дней до 1–2 часов</strong> автоматической работы (~0% ошибок).</p>
-                                <p>• Создала с нуля <strong>30+ интерактивных дашбордов в Power BI</strong> (Power Query, DAX) для контроля KPI и защиты перед руководством.</p>
-                                <p>• Настроила загрузку данных через <strong>REST API</strong> из ERP/CRM, проводила факторный план-факт анализ и оценку инвестпроектов.</p>
+                                <p>• Создала с нуля <strong>30+ интерактивных дашбордов в Power BI</strong> (Power Query, DAX) для контроля финансовых KPI и защиты результатов перед руководством.</p>
+                                <p>• <strong>HR-аналитика и HR-дашборды:</strong> работала с HR-метриками компании, проектировала и строила HR-дашборды (численность, текучесть, ФОТ, загрузка и эффективность команд).</p>
+                                <p>• Настроила загрузку данных через <strong>REST API</strong> из ERP (1С БитФинанс) и CRM, проводила факторный план-факт анализ и управление ликвидностью.</p>
                             </div>
                         </div>
 
@@ -420,7 +421,7 @@
                             </div>
                             <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Финансовый контролер / Стажер / Лидер проекта</div>
                             <div id="job-details-3" class="hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
-                                <p>• <strong>MODIS:</strong> контроль бюджетных лимитов, план-факт анализ и корректировки в <strong>SAP</strong>, сводки для топ-менеджмента.</p>
+                                <p>• <strong>MODIS:</strong> контроль бюджетных лимитов, план-факт анализ и корректировки в <strong>SAP</strong>, сводки для ТОП-менеджмента.</p>
                                 <p>• <strong>ФИНАМ & FinTech-проект:</strong> прототип алгоритма на <strong>Python</strong> (REST API, парсинг, скоринг акций); финалист конкурсов «Преактум» (Москва) и «Дальневосточный старт» (Владивосток).</p>
                                 <p>• <strong>Фриланс:</strong> внедрение динамических финансовых моделей (P&L, BS, CF) для компаний малого и среднего бизнеса.</p>
                             </div>
@@ -453,7 +454,7 @@
                         Python, AI & API
                     </button>
                     <button onclick="filterSkills('fin')" id="skill-tab-fin" class="skill-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
-                        Корп. финансы
+                        Финансы, HR & Управление
                     </button>
                 </div>
             </div>
@@ -483,10 +484,10 @@
 
                 <!-- Фильтр кейсов -->
                 <div class="flex flex-wrap gap-1.5">
-                    <button onclick="filterCases('all')" id="case-filter-all" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition">Все кейсы (5)</button>
+                    <button onclick="filterCases('all')" id="case-filter-all" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition">Все кейсы (6)</button>
                     <button onclick="filterCases('dwh')" id="case-filter-dwh" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">DWH & Миграция</button>
-                    <button onclick="filterCases('bi')" id="case-filter-bi" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">BI & C-level</button>
-                    <button onclick="filterCases('fin')" id="case-filter-fin" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">Финансы & Power BI</button>
+                    <button onclick="filterCases('bi')" id="case-filter-bi" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">BI & ТОП-менеджмент</button>
+                    <button onclick="filterCases('fin')" id="case-filter-fin" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">Финансы, HR & Power BI</button>
                 </div>
             </div>
 
@@ -501,7 +502,7 @@
             <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold">Академический фундамент и курсы</h2>
-                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">Top-1% выпускников</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">Топ 1% выпускников</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -513,7 +514,7 @@
                         <h3 class="font-bold text-sm">НИУ «Высшая школа экономики»</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Высшая школа бизнеса, «Бизнес-информатика»</p>
                         <div class="mt-2.5 inline-block px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-xs font-semibold">
-                            1-е место в рейтинге выпускников 2025
+                            Топ 1% • 1-е место в рейтинге выпускников 2025
                         </div>
                     </div>
 
@@ -577,15 +578,15 @@
         // 1. Данные по навыкам по категориям
         const skillsData = {
             all: {
-                labels: ['SQL & Greenplum', 'Power BI / BI-системы', 'Корп. финансы (P&L/CF)', 'DWH & OLAP-кубы', 'Data Quality & AI-агенты', 'Python & REST API', 'Airflow / dbt / ClickHouse'],
-                values: [96, 98, 95, 94, 91, 86, 82],
+                labels: ['SQL & Greenplum', 'Power BI / BI-системы', 'Корп. финансы (P&L/CF)', 'DWH & OLAP-кубы', 'Data Quality & AI-агенты', 'HR-аналитика & Метрики', 'Python & REST API'],
+                values: [96, 98, 95, 94, 91, 90, 86],
                 cards: [
-                    { name: 'SQL (DDL/DML, Window, CTE)', level: 'Продвинутый', desc: 'Incremental Load, партиционирование, ключи распределения, Query Tuning', cat: 'dwh' },
-                    { name: 'Greenplum / PostgreSQL / ClickHouse', level: 'Продвинутый', desc: 'Проектирование витрин (Data Marts), миграция 700+ объектов', cat: 'dwh' },
-                    { name: 'Power BI / DataLens / Навигатор', level: 'Эксперт', desc: 'DAX, Power Query, кастомные геокарты, алертинг, 60+ дашбордов', cat: 'bi' },
-                    { name: 'AI-агенты & Data Quality (DQ)', level: 'Продвинутый', desc: 'Кодогенерация SQL, реинжиниринг формул, 400+ автотестов DQ', cat: 'ai' },
-                    { name: 'Python & REST API', level: 'Уверенный', desc: 'Автоматизация ETL, синтетические датасеты, скоринг, парсинг', cat: 'ai' },
-                    { name: 'Корпоративные финансы', level: 'Эксперт', desc: 'P&L, CF, BS, бюджетирование, план-факт, оценка инвестпроектов', cat: 'fin' }
+                    { name: 'SQL (DDL/DML, Window, CTE)', level: 'Продвинутый', desc: 'Incremental Load, партиционирование, ключи распределения, Query Tuning' },
+                    { name: 'Greenplum / PostgreSQL / ClickHouse', level: 'Продвинутый', desc: 'Проектирование витрин (Data Marts), миграция 700+ объектов' },
+                    { name: 'Power BI / DataLens / Навигатор', level: 'Эксперт', desc: 'DAX, Power Query, кастомные геокарты, алертинг, 60+ дашбордов' },
+                    { name: 'AI-агенты & Data Quality (DQ)', level: 'Продвинутый', desc: 'Кодогенерация SQL, реинжиниринг формул, 400+ автотестов DQ' },
+                    { name: 'Корп. финансы и HR-аналитика', level: 'Эксперт', desc: 'P&L, CF, бюджетирование, HR-метрики и HR-дашборды в Power BI' },
+                    { name: 'Python & REST API', level: 'Уверенный', desc: 'Автоматизация ETL, синтетические датасеты, скоринг, парсинг' }
                 ]
             },
             dwh: {
@@ -602,8 +603,8 @@
                 labels: ['UX/UI Архитектура дашбордов', 'Power BI (DAX / Power Query)', 'BI-платформа «Навигатор»', 'Yandex DataLens', 'Проактивный алертинг', 'CustDev & R&D платформ'],
                 values: [98, 97, 96, 92, 94, 90],
                 cards: [
-                    { name: 'Power BI (DAX, Power Query)', level: 'Эксперт', desc: '30+ дашбордов с нуля, сложные меры, сквозная аналитика P&L и CF' },
-                    { name: 'Enterprise BI & C-level', level: 'Эксперт', desc: 'Аудитория MAU ~ 4 000, CSAT 99,4%, кастомные геокарты, алертинг' },
+                    { name: 'Power BI (DAX, Power Query)', level: 'Эксперт', desc: '30+ дашбордов с нуля (P&L, CF, HR-дашборды), сложные меры на DAX' },
+                    { name: 'Enterprise BI & ТОП-менеджмент', level: 'Эксперт', desc: 'Аудитория MAU ~ 4 000, CSAT 99,4%, кастомные геокарты, алертинг' },
                     { name: 'Yandex DataLens', level: 'Продвинутый', desc: 'Сертификация Яндекс.Практикум (2025), аналитические витрины' },
                     { name: 'R&D & Импортозамещение', level: 'Продвинутый', desc: 'Сравнительный анализ 10+ российских BI-систем и вывод демо на B2B' }
                 ]
@@ -619,11 +620,11 @@
                 ]
             },
             fin: {
-                labels: ['Управленческий учет (P&L, CF)', 'Финансовое моделирование', 'Бюджетирование и План-факт', 'Ценообразование контрактов', 'Оценка инвестпроектов', 'SAP / 1С БитФинанс / Excel'],
-                values: [98, 97, 96, 94, 92, 95],
+                labels: ['Управленческий учет (P&L, CF)', 'Финансовое моделирование', 'Бюджетирование и План-факт', 'Ценообразование контрактов', 'HR-аналитика и HR-дашборды', 'SAP / 1С БитФинанс / Excel'],
+                values: [98, 97, 96, 94, 90, 95],
                 cards: [
                     { name: 'Отчетность P&L, CF, BS', level: 'Эксперт', desc: 'Автоматизация закрытия периода с 5 дней до 1–2 часов' },
-                    { name: 'Финансовое моделирование', level: 'Эксперт', desc: '50+ моделей в Excel, расчет маржинальности и юнит-экономики' },
+                    { name: 'HR-аналитика и HR-метрики', level: 'Продвинутый', desc: 'Построение HR-дашбордов (текучесть, ФОТ, загрузка, KPI команд)' },
                     { name: 'Защита контрактов (600+ млн ₽)', level: 'Эксперт', desc: '100+ расчетно-калькуляционных материалов для крупных заказчиков' },
                     { name: 'ERP и Казначейство', level: 'Продвинутый', desc: 'SAP, 1С БитФинанс, динамический платежный календарь' }
                 ]
@@ -640,7 +641,7 @@
                 metric: '700+ объектов • 0% ошибок',
                 title: 'Бесшовная миграция DWH и 400+ AI-тестов Data Quality',
                 company: 'ПАО Сбербанк • Greenplum, SQL DDL/DML, AI-агенты, Git',
-                task: 'Перенести критически важную управленческую отчетность и кодовую базу на новые сервисы обработки данных без остановки бизнеса и риска искажения цифр для топ-менеджмента.',
+                task: 'Перенести критически важную управленческую отчетность и кодовую базу на новые сервисы обработки данных без остановки бизнеса и риска искажения цифр для ТОП-менеджмента банка.',
                 solution: 'Провела миграцию свыше 700 элементов (схем, таблиц и Views), выполнила рефакторинг SQL-кода и очистку репозиториев. Разработала AI-агентов для генерации SQL и создала более 400 файлов автотестов Data Quality на синтетических датасетах.',
                 result: 'Нулевая частота ошибок при миграции, достоверность отчетности ~100%, рост производительности в 2–3 раза и сокращение доли ручного труда на валидацию и кодогенерацию на 70%.',
                 tags: ['Greenplum', 'SQL DDL/DML', 'AI-агенты', 'Data Quality', 'Git']
@@ -661,15 +662,15 @@
             {
                 id: 2,
                 category: 'bi',
-                badge: 'BI & C-level Продукты',
+                badge: 'BI & ТОП-менеджмент',
                 badgeColor: 'bg-purple-500/15 text-purple-500',
                 metric: 'MAU ~ 4 000 • CSAT 99,4%',
-                title: 'Экосистема из 30+ дашбордов с нуля для топ-менеджмента',
+                title: 'Экосистема из 30+ дашбордов с нуля для ТОП-менеджмента банка',
                 company: 'ПАО Сбербанк • Enterprise BI, UX/UI, Алертинг',
-                task: 'Обеспечить руководителей 10+ функциональных и региональных подразделений, а также топ-менеджмент банка оперативной аналитикой и проактивными оповещениями.',
-                solution: 'Спроектировала и вывела в пром 30+ дашбордов с нуля (>90% кастомных виджетов, геокарты, сквозная кросс-фильтрация, рассылка алертов топ-менеджменту). Провела реинжиниринг еще 20+ отчетов и оптимизацию витрин в Greenplum.',
+                task: 'Обеспечить руководителей 10+ функциональных и региональных подразделений, а также ТОП-менеджмент банка оперативной аналитикой и проактивными оповещениями.',
+                solution: 'Спроектировала и вывела в пром 30+ дашбордов с нуля (>90% кастомных виджетов, геокарты, сквозная кросс-фильтрация, рассылка алертов ТОП-менеджменту банка). Провела реинжиниринг еще 20+ отчетов и передала продукты в сопровождение по документации в Confluence.',
                 result: 'Суммарная активная аудитория достигла ~4 000 пользователей в месяц (MAU), точность данных доведена до 100%, а удовлетворенность пользователей (CSAT) выросла до 99,4%.',
-                tags: ['30+ дашбордов', 'C-level', 'UX/UI BI', 'Геокарты', 'Confluence']
+                tags: ['30+ дашбордов', 'ТОП-менеджмент банка', 'UX/UI BI', 'Геокарты', 'Confluence']
             },
             {
                 id: 3,
@@ -687,15 +688,28 @@
             {
                 id: 4,
                 category: 'fin',
-                badge: 'Финансы & Power BI',
+                badge: 'Финансы, HR & Power BI',
                 badgeColor: 'bg-cyan-500/15 text-cyan-500',
                 metric: '5 дней → 1–2 часа',
-                title: 'Сквозная автоматизация P&L, CF и 30+ дашбордов в Power BI',
-                company: 'Группа IT-компаний «ОРБИТА» • Power BI, DAX, REST API',
-                task: 'Ежемесячное закрытие управленческой отчетности (P&L и CF) требовало до 5 рабочих дней ручной сводки данных из ERP, CRM и файлов контрагентов.',
-                solution: 'Спроектировала сквозной BI-дашборд с автоматической выгрузкой данных из ERP и через REST API, очисткой в Power Query и сложной моделью расчетов на DAX. Создала с нуля более 30 дашбордов для контроля KPI.',
-                result: 'Срок подготовки финансовой отчетности сократился с 5 рабочих дней до 1–2 часов автоматической работы, а процент ошибок снизился практически до нуля.',
-                tags: ['Power BI', 'DAX & Power Query', 'P&L / CF', 'REST API']
+                title: 'Сквозная финансовая и HR-аналитика в Power BI (30+ дашбордов)',
+                company: 'Группа IT-компаний «ОРБИТА» • Power BI, DAX, HR-метрики, REST API',
+                task: 'Ежемесячное закрытие управленческой отчетности (P&L и CF) требовало до 5 рабочих дней ручной сводки из ERP и CRM, а руководству не хватало прозрачной аналитики по HR-метрикам и загрузке команд.',
+                solution: 'Спроектировала сквозной BI-дашборд P&L/CF с автозагрузкой из ERP и через REST API (Power Query, DAX). Построила интерактивные HR-дашборды на базе ключевых HR-метрик (численность, текучесть, ФОТ, утилизация персонала) и более 30 дашбордов KPI.',
+                result: 'Срок подготовки финансовой отчетности сократился с 5 рабочих дней до 1–2 часов автоматической работы (~0% ошибок), а бизнес получил прозрачный мониторинг как финансов, так и HR-показателей.',
+                tags: ['Power BI', 'DAX & Power Query', 'P&L / CF', 'HR-дашборды', 'REST API']
+            },
+            {
+                id: 5,
+                category: 'dwh',
+                badge: 'OLAP & Архитектура витрин',
+                badgeColor: 'bg-indigo-500/15 text-indigo-500',
+                metric: 'Ускорение загрузки в 2–3 раза',
+                title: 'Реинжиниринг OLAP-кубов и семантического слоя DWH в Greenplum',
+                company: 'ПАО Сбербанк • Greenplum, OLAP-кубы, DDL/SQL Tuning',
+                task: 'Тяжелые запросы при построении многомерных отчетов по большим массивам данных требовали оптимизации структуры хранения, справочников и семантического слоя.',
+                solution: 'Спроектировала два OLAP-куба, провела реинжиниринг слоя витрин (Data Marts) и семантического слоя DWH: оптимизировала DDL/SQL-структуру таблиц фактов, измерений и справочников в Greenplum, провела функциональное и нагрузочное тестирование.',
+                result: 'Точность данных повышена до 100%, скорость загрузки кубов и отчетов выросла в несколько раз, а индекс удовлетворенности пользователей достиг 99,4%.',
+                tags: ['OLAP-кубы', 'Data Marts', 'Greenplum', 'Нагрузочное тестирование']
             }
         ];
 
@@ -726,12 +740,12 @@
                         'BI & Визуализация',
                         'Корп. финансы (P&L)',
                         'AI-агенты & DQ',
-                        'ETL / Python / API',
-                        'Product & C-level'
+                        'HR-аналитика & KPI',
+                        'Product & ТОП-менеджмент'
                     ],
                     datasets: [{
                         label: 'Уровень экспертизы (%)',
-                        data: [95, 98, 95, 91, 88, 93],
+                        data: [95, 98, 95, 91, 90, 93],
                         backgroundColor: 'rgba(59, 130, 246, 0.22)',
                         borderColor: '#3b82f6',
                         pointBackgroundColor: '#10b981',
@@ -953,10 +967,10 @@
             const kpis = document.querySelectorAll('.kpi-card');
 
             if (mode === 'all') {
-                summary.innerHTML = `Строю полный цикл аналитики: от проектирования витрин данных и семантического слоя в <span class="font-semibold text-blue-500">Greenplum</span> до дашбордов для топ-менеджмента (<span class="font-semibold text-emerald-500">MAU ~ 4 000</span>) и автоматизации <span class="font-semibold text-purple-500">Data Quality</span> на базе AI-агентов. Сочетаю 5+ лет инженерной аналитики с глубокой экспертизой в корпоративных финансах (P&L, CF, бюджетирование; общий стаж — 8 лет 3 мес.).`;
+                summary.innerHTML = `Строю полный цикл аналитики: от проектирования витрин данных и семантического слоя в <span class="font-semibold text-blue-500">Greenplum</span> до дашбордов для ТОП-менеджмента банка (<span class="font-semibold text-emerald-500">MAU ~ 4 000</span>) и автоматизации <span class="font-semibold text-purple-500">Data Quality</span> на базе AI-агентов. Сочетаю 5+ лет инженерной аналитики с глубокой экспертизой в корпоративных финансах и HR-метриках (P&L, CF, бюджетирование; общий стаж — 8 лет 3 мес.).`;
                 kpis.forEach(card => card.classList.remove('role-highlight', 'role-dimmed'));
             } else if (mode === 'hr') {
-                summary.innerHTML = `<span class="text-emerald-500 font-semibold">[Фокус HR & Бизнес]</span> Senior-эксперт с 1-м местом рейтинга НИУ ВШЭ и 8+ годами опыта: закрываю задачи под ключ без микроменеджмента, выступаю мостом между C-level и разработкой. Охват дашбордов — <span class="font-semibold text-emerald-500">~4 000 пользователей (CSAT 99,4%)</span>, ускорение отчетности с 3 дней до 15 минут.`;
+                summary.innerHTML = `<span class="text-emerald-500 font-semibold">[Фокус HR & Бизнес]</span> Senior-эксперт (Топ 1% рейтинга НИУ ВШЭ) с 8+ годами опыта: закрываю задачи под ключ без микроменеджмента, выступаю мостом между ТОП-менеджментом банка и разработкой. Охват дашбордов — <span class="font-semibold text-emerald-500">~4 000 пользователей (CSAT 99,4%)</span>, опыт построения финансовых (P&L/CF) и HR-дашбордов.`;
                 kpis.forEach(card => {
                     const aud = card.getAttribute('data-audience');
                     if (aud.includes('hr')) {
