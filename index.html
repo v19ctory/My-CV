@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виктория Сметанина — Senior Data & BI Portfolio Dashboard</title>
+    <meta name="description" content="Senior Data Analyst, Senior BI-разработчик, Analytics Engineer. Greenplum, SQL (DDL/DML, Window, CTE), Python, Power BI, Data Quality, AI-агенты, P&L/CF, HR-аналитика.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="assets/js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="assets/css/portfolio.css">
+</head>
+<body class="mode-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-blue-500 selection:text-white">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-emerald-400/30">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span id="toast-message" class="text-sm font-medium">Скопировано в буфер обмена!</span>
+        </div>
+    </div>
+
+    <!-- Modal: Детальный разбор кейса (STAR + Business Value Impact) -->
+    <div id="case-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button data-action="close-case" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+            <div id="modal-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold mb-3"></div>
+            <h3 id="modal-title" class="text-xl sm:text-2xl font-bold mb-2"></h3>
+            <p id="modal-company" class="text-sm text-slate-500 dark:text-slate-400 mb-6"></p>
+            <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-500 mb-1">1. Бизнес-задача и контекст (Situation / Task)</div>
+                    <p id="modal-task" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="text-xs font-bold uppercase tracking-wider text-blue-500 mb-1">2. Инженерное и аналитическое решение (Action)</div>
+                    <p id="modal-solution" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-500 mb-1">3. Измеримый Business Value: цифры + как это помогло бизнесу (Result)</div>
+                    <p id="modal-result" class="text-sm font-medium text-slate-900 dark:text-white leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+                <button data-action="close-case" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition">Закрыть карточку</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Что такое T-Shaped специалист (?) -->
+    <div id="tshape-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative">
+            <button data-action="close-tshape" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-500 mb-3">Справка для HR и бизнеса</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold mb-3">Кто такой T-Shaped специалист?</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                <strong>T-Shaped</strong> — это эксперт, который сочетает <strong>глубокую специализацию</strong> в одной ключевой области (вертикальная ножка буквы «T») с <strong>широким кругозором</strong> в смежных дисциплинах (горизонтальная перекладина).
+            </p>
+            <div class="space-y-3 text-sm">
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                    <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-0.5">1. Не нужен «переводчик»</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Свободно общаюсь и с финансовым директором (P&L, CF, маржа), и с дата-инженером (Greenplum, SQL DDL/DML, Incremental Load), исключая потери смысла.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                    <div class="font-bold text-blue-600 dark:text-blue-400 mb-0.5">2. Закрываю задачу целиком (End-to-End)</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">От сбора требований у бизнеса и проектирования витрин данных до интерактивного дашборда и автопроверок Data Quality.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20">
+                    <div class="font-bold text-purple-600 dark:text-purple-400 mb-0.5">3. Быстрая адаптация и внедрение AI</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Благодаря широкой базе мгновенно переключаюсь между доменами (банки, IT, промышленность, HR) и ускоряю разработку за счет AI-агентов.</p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button data-action="close-tshape" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition">Понятно, закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: О себе (полный профиль) -->
+    <div id="about-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button data-action="close-about" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-500 mb-3">О себе • Подробнее</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold mb-4">О себе (полный профиль)</h3>
+            <div class="space-y-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p>
+                    Я — <strong>Senior Data Analyst, Senior BI-разработчик и Analytics Engineer</strong> с общим опытом 8 лет 3 месяца, из которых более 5 лет — на стыке разработки хранилищ данных (DWH/ETL), BI-архитектуры и корпоративных финансов. Мое карьерное позиционирование строится вокруг редкого T-shaped профиля: я одинаково уверенно проектирую промышленные витрины и DDL-структуры в Greenplum (а также использую dbt, ClickHouse и Apache Airflow), пишу модульный SQL и Python, и одновременно говорю на одном языке с финансовыми директорами и ТОП-менеджментом банка (P&L, CF, бюджетирование, HR-метрики, защита контрактов на 600+ млн ₽).
+                </p>
+                <p>
+                    В ПАО Сбербанк я прошла полный цикл работы с данными — от сбора требований и CustDev-интервью до миграции 700+ объектов (10+ схем и 100+ таблиц), генерации 600+ файлов автоматизированного контроля качества данных (Data Quality) с помощью AI-агентов (AI-платформа) и вывода в продакшн более 30 дашбордов с нуля (плюс реинжиниринг 20+ существующих). Благодаря этому достоверность отчетности приблизилась к 100%, время обновления сократилось в 3 раза, а цикл подготовки плановых данных упал с 3 рабочих дней до 15 минут. Ранее в ГК «ОРБИТА» я перевела сборку P&L/CF с 5 рабочих дней на 1–2 часа автоматической работы и построила 30+ дашбордов в Power BI, включая аналитику по HR-метрикам.
+                </p>
+                <p>
+                    Окончила магистратуру НИУ ВШЭ («Бизнес-информатика», 2025) с <strong>1-м местом в рейтинге выпускников (Топ 1%)</strong> и бакалавриат ДВФУ («Экономика», средний балл 4,96, Топ-100 выпускников). Отмечена грамотой благодарности Сбербанка за высокие достижения, состою в профессиональном сообществе аналитиков и дата-инженеров, открыта к выступлениям и менторству.
+                </p>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button data-action="close-about" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="portfolio-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- TOP CONTROL BAR -->
+        <div class="min-nav min-flat flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 px-4 py-3 rounded-2xl shadow-sm sticky top-3 z-40">
+            <div class="flex items-center gap-3">
+                <div class="portfolio-logo full-only w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20">BI</div>
+                <div class="fox-only fox-logo w-10 h-10 rounded-xl flex items-center justify-center text-2xl" aria-hidden="true">🦊</div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="profile-status inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+                            Открыта к Senior-офферам
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Переключатель оформления -->
+                <div class="view-switch flex flex-wrap items-center bg-slate-100 dark:bg-slate-850 p-1 rounded-xl border border-slate-200 dark:border-slate-800" role="group" aria-label="Оформление страницы">
+                    <button data-action="set-view" data-value="full" id="btn-view-full" aria-pressed="true" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition">Полная версия</button>
+                    <button data-action="set-view" data-value="minimal" id="btn-view-minimal" aria-pressed="false" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Минимализм</button>
+                </div>
+
+                <!-- Переключатель Фокуса -->
+                <div class="audience-switch flex flex-wrap items-center bg-slate-100 dark:bg-slate-850 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <span class="text-xs text-slate-500 dark:text-slate-400 px-2 hidden md:inline">Фокус:</span>
+                    <button data-action="set-audience" data-value="all" id="btn-mode-all" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition">Весь профиль</button>
+                    <button data-action="set-audience" data-value="hr" id="btn-mode-hr" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Для HR & Бизнеса</button>
+                    <button data-action="set-audience" data-value="lead" id="btn-mode-lead" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Для IT Тимлида</button>
+                </div>
+
+                <!-- Тема -->
+                <button data-action="toggle-theme" id="theme-toggle-btn" title="Переключить тему" class="full-only p-2.5 rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- HERO-БЛОК -->
+        <header class="profile-hero min-flat bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+            <div class="full-only absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl -mr-24 -mt-24 pointer-events-none"></div>
+            <div class="full-only absolute bottom-0 left-1/3 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl -mb-24 pointer-events-none"></div>
+
+            <div class="fox-only fox-pack" aria-hidden="true"><span>🦊</span><span>🦊</span><span>🦊</span><span>🦊</span><span>🦊</span></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="profile-roles flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">Senior Data Analyst</span>
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Senior BI-разработчик</span>
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-600/15 text-purple-600 dark:text-purple-400 border border-purple-500/20">Analytics Engineer (DWH / BI)</span>
+                    </div>
+
+                    <h1 class="min-text-dark text-2xl sm:text-4xl font-extrabold tracking-tight">
+                        Сметанина Виктория Сергеевна
+                    </h1>
+
+                    <div class="profile-mission full-only p-3.5 rounded-xl bg-gradient-to-r from-blue-600/10 via-emerald-500/10 to-transparent border-l-4 border-blue-500">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-500 block mb-0.5">Моя миссия</span>
+                        <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                            Превращаю сложные и разрозненные данные в надежный инструмент, который ускоряет решения ТОП-менеджмента и экономит бизнесу сотни часов ручного труда
+                        </p>
+                    </div>
+
+                    <p id="dynamic-summary" class="min-text-muted text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Фокус на <span class="font-semibold text-emerald-500">аналитику и BI-разработку</span> полного цикла: от проектирования витрин данных и семантического слоя (<span class="font-semibold text-blue-500">Greenplum, ClickHouse, dbt, Apache Airflow</span>) до интерактивных дашбордов для ТОП-менеджмента банка (<span class="font-semibold text-emerald-500">MAU ~ 4 000, CSAT 99,4%</span>) и автоматизации <span class="font-semibold text-purple-500">Data Quality</span> на базе AI-агентов. Сочетаю 5+ лет BI-разработки и инженерной аналитики с глубокой экспертизой в корпоративных финансах и HR-метриках (P&L, CF, бюджетирование; общий стаж — 8 лет 3 мес.).
+                    </p>
+
+                    <p id="fox-summary" class="fox-only fox-summary">Фыр-фыр! Я лисичка, которая чует данные за версту. 🦊 Уже больше пяти лет собираю лапками витрины в Greenplum, ClickHouse и dbt, превращаю их в пушистые BI-дашборды для 4 000 пользователей и выслеживаю ошибки с помощью AI-агентов. Мой хвост доволен результатом: CSAT 99,4%! Люблю финансы, HR-аналитику и хитрые SQL-запросы.</p>
+
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-1">
+                        <span>📍 Москва (м. Профсоюзная)</span>
+                        <span>💼 Удаленная работа • Гибрид • Офис</span>
+                        <span>🌍 Готова к командировкам • Английский B2</span>
+                    </div>
+                </div>
+
+                <div class="profile-contacts flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+                    <button data-action="copy-contact" data-copy-text="@v19ctory" data-copy-message="Telegram @v19ctory скопирован!" class="group flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/20 transition">
+                        <span class="flex items-center gap-2">tg: @v19ctory</span>
+                        <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-md group-hover:bg-white/30">Копировать</span>
+                    </button>
+                    <button data-action="copy-contact" data-copy-text="+7 924 307-23-70" data-copy-message="Телефон скопирован!" class="min-flat min-text-dark group flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition">
+                        <span>+7 (924) 307-23-70</span>
+                    </button>
+                    <button data-action="copy-contact" data-copy-text="viktoria.canobu@gmail.com" data-copy-message="Email скопирован!" class="min-flat min-text-dark group flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition">
+                        <span>✉️ viktoria.canobu@gmail.com</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ПОЛОСА СОЦИАЛЬНОГО ДОКАЗАТЕЛЬСТВА -->
+        <section class="full-only grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/25">
+                <span class="text-2xl">📊</span>
+                <div>
+                    <div class="text-xs font-extrabold text-blue-500 uppercase">BI для первого лица банка</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300">Ключевые дашборды для высшего руководства (MAU ~4 000)</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                <span class="text-2xl">🎖</span>
+                <div>
+                    <div class="text-xs font-extrabold text-emerald-500 uppercase">Грамота благодарности Сбера</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300">За высокие достижения в аналитике и AI-автоматизации</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+                <span class="text-2xl">🏆</span>
+                <div>
+                    <div class="text-xs font-extrabold text-amber-500 uppercase">Топ 1% рейтинга НИУ ВШЭ</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300">1-е место среди выпускников магистратуры (2025)</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25">
+                <span class="text-2xl">🚀</span>
+                <div>
+                    <div class="text-xs font-extrabold text-purple-500 uppercase">Финалист акселераторов</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300">«Преактум» (Москва) & «Дальневосточный старт»</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI-КАРТОЧКИ -->
+        <section aria-label="Ключевые показатели эффективности">
+            <div class="kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div data-audience="hr lead" class="kpi-card min-flat card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Time-to-Market</div>
+                    <div class="text-xl font-extrabold text-emerald-500">3 дня → 15 мин</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">ТОП-менеджмент получает плановые цифры в тот же день (0% ошибок)</p>
+                </div>
+
+                <div data-audience="lead" class="kpi-card min-flat card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Масштаб DWH</div>
+                    <div class="text-xl font-extrabold text-blue-500">700+ объектов</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">Бесшовный переезд без остановки бизнеса и потерь</p>
+                </div>
+
+                <div data-audience="hr" class="kpi-card min-flat card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Охват BI (MAU)</div>
+                    <div class="text-xl font-extrabold text-purple-500">~4 000 юзеров</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">Single Source of Truth для 10+ подразделений</p>
+                </div>
+
+                <div data-audience="hr lead" class="kpi-card min-flat card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Качество и CSAT</div>
+                    <div class="text-xl font-extrabold text-amber-500">CSAT 99,4%</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">100% доверие к цифрам без ручной перепроверки</p>
+                </div>
+
+                <div data-audience="lead" class="kpi-card min-flat card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">AI & Data Quality</div>
+                    <div class="text-xl font-extrabold text-cyan-500">-70% рутины</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">600+ DQ-скриптов через AI-агентов (AI-платформа)</p>
+                </div>
+
+                <div data-audience="hr" class="kpi-card min-flat card-transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-blue-500/50">
+                    <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Фин. экспертиза</div>
+                    <div class="text-xl font-extrabold text-emerald-500">600+ млн ₽</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">Защита маржинальности по 100+ крупным контрактам</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРОФИЛЬ «ОБО МНЕ» (Full) -->
+        <section class="full-only bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg sm:text-xl font-bold">Карьерное позиционирование</h2>
+                <button data-action="open-about" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-500/10 hover:bg-blue-600 text-blue-500 hover:text-white border border-blue-500/30 transition cursor-pointer">
+                    Подробнее →
+                </button>
+            </div>
+            <div class="p-5 rounded-2xl bg-gradient-to-r from-blue-600/10 via-purple-500/10 to-emerald-500/10 border border-blue-500/30">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-blue-500 mb-2">Ценностное предложение</div>
+                <p class="text-sm sm:text-base font-medium text-slate-900 dark:text-white leading-relaxed">
+                    Я развиваю карьеру как Senior Data Analyst, BI-разработчик и Analytics Engineer с опытом 5+ лет в банках, IT и промышленности. Проектирую витрины данных в Greenplum, пишу SQL и Python, строю дашборды для ТОП-менеджмента и внедряю AI-агентов. Мигрировала 700+ объектов без ошибок, сократила выпуск отчетности с 3 дней до 15 минут и подняла CSAT до 99,4%. Моя сила — системность, бизнес-логика и скорость внедрения.
+                </p>
+            </div>
+        </section>
+
+        <!-- T-SHAPED ПРОФИЛЬ (Full) -->
+        <section class="full-only bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-lg sm:text-2xl font-extrabold tracking-tight">T-Shaped Профиль: глубина экспертизы и смежные дисциплины</h2>
+                    <button data-action="open-tshape" title="Что такое T-Shaped специалист?" class="w-8 h-8 rounded-full bg-blue-600/15 hover:bg-blue-600 text-blue-500 hover:text-white border border-blue-500/40 font-extrabold text-sm flex items-center justify-center transition shadow-sm cursor-pointer">?</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Горизонталь «T» — Смежные дисциплины (Ширина кругозора)</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="t-card p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                        <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-1">Корп. финансы</div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 leading-snug">P&L, CF, бюджетирование, защита контрактов (600+ млн ₽)</div>
+                    </div>
+                    <div class="t-card p-4 rounded-xl bg-purple-500/10 border border-purple-500/30">
+                        <div class="text-xs font-bold text-purple-600 dark:text-purple-400 mb-1">AI & Data Quality</div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 leading-snug">AI-платформа, AI-агенты, 600+ DQ-скриптов (-70% рутины)</div>
+                    </div>
+                    <div class="t-card p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30">
+                        <div class="text-xs font-bold text-cyan-600 dark:text-cyan-400 mb-1">HR-аналитика</div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 leading-snug">HR-метрики, текучесть, ФОТ, загрузка и KPI команд</div>
+                    </div>
+                    <div class="t-card p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                        <div class="text-xs font-bold text-amber-600 dark:text-amber-400 mb-1">Product & CustDev</div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 leading-snug">Вывод B2B демо на рынок, UAT, общение с ТОП-600</div>
+                    </div>
+                    <div class="t-card p-4 rounded-xl bg-rose-500/10 border border-rose-500/30">
+                        <div class="text-xs font-bold text-rose-600 dark:text-rose-400 mb-1">Python & API</div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 leading-snug">pandas, numpy, sqlalchemy, psycopg2, requests, REST API</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div class="hidden lg:flex lg:col-span-3 flex-col justify-center items-end pr-4 text-right space-y-2 border-r border-dashed border-slate-200 dark:border-slate-800">
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-500">Вертикаль «T»</span>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Глубокая профильная экспертиза в архитектуре данных и корпоративном BI уровня Senior под ключ.</p>
+                </div>
+
+                <div class="lg:col-span-6 bg-gradient-to-b from-blue-600/15 via-blue-600/10 to-indigo-600/15 border-2 border-blue-500/60 rounded-2xl p-6 space-y-5 shadow-lg shadow-blue-500/10">
+                    <div class="text-center">
+                        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-600 text-white mb-2">Ядро экспертизы (Depth)</span>
+                        <h3 class="text-lg font-extrabold">BI-архитектура • DWH • SQL • Greenplum</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1.5"><span>1. BI & Визуализация (Power BI, корпоративная BI-платформа, DataLens)</span><span class="text-blue-500">98% • Эксперт</span></div>
+                            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="depth-bar h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full depth-bar-98"></div></div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">60+ дашбордов (30+ в банке, 30+ в Power BI), MAU ~4 000, CSAT 99,4%</p>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1.5"><span>2. SQL & Greenplum (Window, CTE, Subqueries, DDL/DML)</span><span class="text-blue-500">96% • Продвинутый</span></div>
+                            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="depth-bar h-full bg-gradient-to-r from-blue-600 to-indigo-500 rounded-full depth-bar-96"></div></div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">DISTRIBUTED BY, партиционирование, EXPLAIN ANALYZE, Incremental Load, GitFlow</p>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1.5"><span>3. DWH, OLAP-кубы & Семантический слой</span><span class="text-blue-500">94% • Продвинутый</span></div>
+                            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="depth-bar h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full depth-bar-94"></div></div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Миграция 700+ объектов (0% ошибок), 3 дня → 15 мин автоматизации</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3 flex flex-col justify-center pl-4 space-y-2 border-l border-dashed border-slate-200 dark:border-slate-800">
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-500">В фокусе развития 2026</span>
+                    <p class="text-[11px] text-slate-400">Pet-проекты & архитектура:</p>
+                    <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                        <div class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 font-medium">⚡ ClickHouse</div>
+                        <div class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 font-medium">🧱 dbt (Data Build Tool)</div>
+                        <div class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 font-medium">🌊 Apache Airflow</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ТЕХНОЛОГИЧЕСКИЙ СТЕК И МАТРИЦА КОМПЕТЕНЦИЙ -->
+        <section class="min-flat bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="min-text-dark text-lg sm:text-xl font-bold">Технологический стек и матрица компетенций</h2>
+                    <p class="min-text-muted text-xs text-slate-500 dark:text-slate-400">Инженерная глубина SQL (Window, CTE, Subqueries, DDL/DML) и прикладные библиотеки Python</p>
+                </div>
+                <div class="skill-filters flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-850 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <button data-action="filter-skills" data-value="all" id="skill-tab-all" class="skill-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white transition">Все</button>
+                    <button data-action="filter-skills" data-value="dwh" id="skill-tab-dwh" class="skill-tab px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">SQL &amp; DWH</button>
+                    <button data-action="filter-skills" data-value="bi" id="skill-tab-bi" class="skill-tab px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">BI</button>
+                    <button data-action="filter-skills" data-value="ai" id="skill-tab-ai" class="skill-tab px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Python &amp; AI</button>
+                    <button data-action="filter-skills" data-value="fin" id="skill-tab-fin" class="skill-tab px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">Финансы &amp; HR</button>
+                </div>
+            </div>
+            <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <div class="pt-5 border-t border-slate-200 dark:border-slate-800">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Ключевые навыки и стек</div>
+                <div class="skill-tags flex flex-wrap gap-1.5 text-[11px]">
+                    <span class="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">BI-разработка</span>
+                    <span class="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">Power BI (DAX, Power Query)</span>
+                    <span class="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">Yandex DataLens</span>
+                    <span class="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">Apache Superset</span>
+                    <span class="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">Корпоративная BI-платформа</span>
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">dbt (Data Build Tool)</span>
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">ClickHouse</span>
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">Apache Airflow</span>
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">Greenplum (MPP)</span>
+                    <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">PostgreSQL</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">SQL (Window, CTE, DDL/DML)</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ETL / ELT</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">DWH &amp; OLAP-кубы</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Semantic Layer</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Incremental Load</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Python (pandas, numpy, sqlalchemy, psycopg2)</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">REST API</span>
+                    <span class="px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold">Data Quality (DQ / контроль качества)</span>
+                    <span class="px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold">AI-агенты &amp; AI-платформа</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Git / GitFlow</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">P&amp;L / CF / Бюджетирование</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">HR-аналитика</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOFT SKILLS (Full) -->
+        <section class="full-only bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+            <div>
+                <h2 class="text-lg sm:text-xl font-bold">Модель гибких навыков (Soft Skills, доказанные кейсами)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Без шаблонных фраз «стрессоустойчивая» — только то, что подтверждено реальным опытом</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="font-bold text-blue-500 mb-1">Бизнес-коммуникация и ТОП-менеджмент</div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Защищала решения перед ТОП-менеджментом банка и ТОП-600 руководителей; переводила финансовые запросы в ТЗ для DWH без потери смысла.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="font-bold text-emerald-500 mb-1">Ownership и автономность</div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Запустила проекты для отрасли образования и отрасли медицины за 1 месяц от нуля до продакшена, провела 2 волны UAT и закрыла 30+ правок.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="font-bold text-purple-500 mb-1">CustDev и продуктовый подход</div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Проводила интервью с внешними B2B-клиентами, собирала синтетические датасеты и выводила демо-дашборды на рынок.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                    <div class="font-bold text-amber-500 mb-1">Менторство и стандарты</div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Обучала новичков BI с нуля, описывала документацию в Confluence, проводила рефакторинг кода и передавала продукты в сопровождение.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- КЕЙСЫ И BUSINESS VALUE (10 КЕЙСОВ ПО STAR) -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="min-text-dark text-lg font-bold mb-1">Кейсы и измеримый Business Value (10 кейсов)</h2>
+                    <p class="min-text-muted text-xs text-slate-500 dark:text-slate-400">Нажмите на кейс для подробного разбора по методу STAR.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button data-action="filter-cases" data-value="all" id="case-filter-all" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition">Все (10)</button>
+                    <button data-action="filter-cases" data-value="dwh" id="case-filter-dwh" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">DWH & Миграция</button>
+                    <button data-action="filter-cases" data-value="bi" id="case-filter-bi" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">BI & ТОП-менеджмент</button>
+                    <button data-action="filter-cases" data-value="ai" id="case-filter-ai" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">AI & Data Quality</button>
+                    <button data-action="filter-cases" data-value="fin" id="case-filter-fin" class="case-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition">Финансы, HR & Power BI</button>
+                </div>
+            </div>
+            <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- КАРЬЕРНЫЙ ТАЙМЛАЙН -->
+        <section class="min-flat bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="min-text-dark text-lg font-bold">Карьерная эволюция (8 лет 3 мес.)</h2>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Нажмите на компанию для просмотра деталей</span>
+            </div>
+            <div class="space-y-3" id="experience-list">
+                <div data-action="select-job" data-value="0" id="job-card-0" class="job-card cursor-pointer p-4 rounded-xl border-2 border-blue-500 bg-blue-500/5 dark:bg-blue-500/10 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <h3 class="min-text-dark font-bold text-sm sm:text-base">ПАО Сбербанк</h3>
+                            <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">3 года 2 мес.</span>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Ноя 2023 — сейчас</span>
+                    </div>
+                    <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-1">Senior Аналитик-разработчик | BI-разработчик | Data Engineer</div>
+                    <div id="job-details-0" class="min-text-muted mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                        <p>• <strong>BI-разработка полного цикла:</strong> создала с нуля <strong>30+ дашбордов</strong> и провела реинжиниринг <strong>20+ существующих</strong> (отрасль туризма, отрасль образования, отрасль медицины, инвестиционный дашборд с котировками и фундаментальным анализом компаний и обзора рынка ценных бумаг in real time, дашборды для разных подразделений и внешнего рынка для образования, туризма и HoReCa) для ТОП-менеджмента банка (<strong>MAU ~ 4 000, CSAT 99,4%</strong>).</p>
+                        <p>• <strong>Витрины данных и DWH:</strong> проектировала витрины данных (Data Marts), OLAP-кубы и семантический слой в <strong>Greenplum</strong> (DDL/DML, Window Functions, CTE, Incremental Load, партиционирование); применяла в проектах и архитектуре <strong>dbt, ClickHouse и Apache Airflow</strong>.</p>
+                        <p>• <strong>Бесшовная миграция DWH:</strong> выполнила перенос <strong>10+ схем и 100+ таблиц (700+ объектов)</strong> с 0% ошибок и ускорением обновления отчетности в 2–3 раза.</p>
+                        <p>• <strong>AI-автоматизация и Data Quality:</strong> внедрила AI-агентов (AI-платформа) для кодогенерации и создала <strong>600+ файлов контроля качества данных (Data Quality)</strong>, сократив ручной труд на 70% и приблизив достоверность данных к 100%.</p>
+                        <p>• <strong>Оптимизация бизнес-процессов:</strong> перестроила расчетную модель плановой кампании, сократив цикл подготовки данных с <strong>3 рабочих дней до 15 минут</strong>.</p>
+                        <p>• <strong>Product BI & R&D платформ:</strong> вывела 10+ отраслевых демо-дашбордов корпоративной BI-системы на внешний B2B-рынок (CustDev, синтетические датасеты), провела R&D 10+ российских BI-платформ и обучила новичков стандартам BI.</p>
+                    </div>
+                </div>
+
+                <div data-action="select-job" data-value="1" id="job-card-1" class="job-card cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 bg-slate-50/50 dark:bg-slate-850/50 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                            <h3 class="min-text-dark font-bold text-sm sm:text-base">Группа IT-компаний «ОРБИТА»</h3>
+                            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">1 год</span>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Дек 2022 — Ноя 2023</span>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">BI-аналитик / Финансовый менеджер</div>
+                    <div id="job-details-1" class="min-text-muted hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                        <p>• Сократила цикл сборки отчетности <strong>P&L и CF с 5 рабочих дней до 1–2 часов</strong> автоматической работы (~0% ошибок) — руководство принимает решения по ликвидности и бюджетам в тот же день.</p>
+                        <p>• Создала с нуля <strong>30+ интерактивных дашбордов в Power BI</strong> (Power Query, DAX), включая <strong>HR-дашборды</strong> по ключевым HR-метрикам (численность, текучесть, ФОТ, загрузка и KPI команд).</p>
+                        <p>• Настроила загрузку данных через <strong>REST API</strong> из ERP (1С БитФинанс) и CRM.</p>
+                    </div>
+                </div>
+
+                <div data-action="select-job" data-value="2" id="job-card-2" class="job-card cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 bg-slate-50/50 dark:bg-slate-850/50 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <h3 class="min-text-dark font-bold text-sm sm:text-base">ООО «Швабе» (Холдинг ГК РОСТЕХ)</h3>
+                            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">1 год 1 мес.</span>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Ноя 2021 — Ноя 2022</span>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Экономист / Финансовый аналитик</div>
+                    <div id="job-details-2" class="min-text-muted hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                        <p>• Защитила ценообразование и маржинальность <strong>100+ контрактов на сумму свыше 600 млн руб.</strong></p>
+                        <p>• Внедрила динамический платежный календарь и более <strong>50 аналитических моделей</strong> в Excel.</p>
+                    </div>
+                </div>
+
+                <div data-action="select-job" data-value="3" id="job-card-3" class="job-card cursor-pointer p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 bg-slate-50/50 dark:bg-slate-850/50 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                            <h3 class="min-text-dark font-bold text-sm sm:text-base">MODIS • ФИНАМ • FinTech-стартап • Фриланс</h3>
+                            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">3 года+</span>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Сен 2018 — Ноя 2021</span>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Финансовый контролер / Стажер / Лидер проекта</div>
+                    <div id="job-details-3" class="min-text-muted hidden mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                        <p>• <strong>MODIS:</strong> контроль бюджетных лимитов и план-факт в <strong>SAP</strong>.</p>
+                        <p>• <strong>ФИНАМ & FinTech-проект:</strong> прототип алгоритма на <strong>Python</strong> (REST API, парсинг, скоринг акций); финалист конкурсов «Преактум» и «Дальневосточный старт».</p>
+                        <p>• <strong>Фриланс:</strong> внедрение финансовых моделей (P&L, BS, CF) для 10+ компаний МСБ.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ОБРАЗОВАНИЕ И О СЕБЕ -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="education-panel min-flat lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="min-text-dark text-lg font-bold">Академический фундамент</h2>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">Топ 1% выпускников</span>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-xs text-blue-500 font-bold mb-1"><span>МАГИСТРАТУРА • 2025</span><span>8,04 / 10</span></div>
+                        <h3 class="min-text-dark font-bold text-sm">НИУ «Высшая школа экономики»</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Высшая школа бизнеса, «Бизнес-информатика»</p>
+                        <div class="mt-2.5 inline-block px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-xs font-semibold">Топ 1% • 1-е место в рейтинге выпускников 2025</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/70 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-xs text-blue-500 font-bold mb-1"><span>БАКАЛАВРИАТ • 2021</span><span>4,96 / 5,0</span></div>
+                        <h3 class="min-text-dark font-bold text-sm">Дальневосточный федеральный университет</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Школа экономики и менеджмента, «Экономика»</p>
+                        <div class="mt-2.5 inline-block px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-500 text-xs font-semibold">Топ-100 лучших выпускников ДВФУ 2021</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="personal-panel min-flat lg:col-span-7 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white border border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h2 class="min-text-dark text-lg font-bold mb-3">О себе</h2>
+                    <p class="min-text-muted text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">
+                        Проехала за рулем более <span class="text-amber-400 font-bold">100 000 км</span> в автопутешествиях по разным городам и странам, сама проектирую логистику поездок, умею водить <span class="text-emerald-400 font-bold">лодку и трактор :)</span>
+                    </p>
+                    <p class="min-text-muted text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                        Регулярно посещаю профильные митапы и отраслевые мероприятия, открыта к выступлениям и преподаванию, слежу за трендами в данных и AI.
+                    </p>
+                </div>
+                <div class="pt-3 border-t border-white/10 flex flex-wrap gap-1.5 text-xs">
+                    <span class="px-2.5 py-1 rounded-md bg-white/10">Картинг</span>
+                    <span class="px-2.5 py-1 rounded-md bg-white/10">Бадминтон</span>
+                    <span class="px-2.5 py-1 rounded-md bg-white/10">Бильярд</span>
+                    <span class="px-2.5 py-1 rounded-md bg-white/10">Силовые тренировки</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ФИНАЛЬНЫЙ CTA-ФУТЕР -->
+        <div class="space-y-3">
+            <footer class="min-footer bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 rounded-2xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">Готова обсудить Senior задачи</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="https://t.me/v19ctory" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-white text-blue-700 font-bold text-sm hover:bg-blue-50 transition shadow-lg">
+                        Написать в Telegram (@v19ctory)
+                    </a>
+                    <button data-action="copy-contact" data-copy-text="viktoria.canobu@gmail.com" data-copy-message="Email скопирован!" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition">
+                        Скопировать Email
+                    </button>
+                </div>
+            </footer>
+            <div class="flex justify-end">
+                <button type="button" data-action="show-fox" id="btn-view-fox" class="fox-switch p-2 text-lg rounded-lg transition" title="Лисья версия" aria-label="Лисья версия" aria-pressed="false">🦊</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="assets/js/portfolio.js"></script>
+</body>
+</html>

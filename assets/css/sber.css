@@ -1,0 +1,37 @@
+body {
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* Стилизация скроллбара */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.1);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.4);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.7);
+}
+/* Плавное свечение для активных элементов в режиме HR / Тимлид */
+.role-highlight {
+    box-shadow: 0 0 0 2px #3b82f6, 0 10px 25px -5px rgba(59, 130, 246, 0.35) !important;
+    transform: translateY(-2px);
+}
+.role-dimmed {
+    opacity: 0.55;
+}
+.card-transition {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes pulseGlow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.live-dot {
+    animation: pulseGlow 2s infinite;
+}
